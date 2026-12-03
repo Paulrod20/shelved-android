@@ -36,6 +36,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.paulrod.shelved.R
@@ -92,26 +93,26 @@ internal fun OnboardingTopBar(progress: Int, canGoBack: Boolean, onBack: () -> U
 }
 
 private val MarkSize = 116.dp
-private val MarkShape = RoundedCornerShape(34.dp)
 
 /**
  * The app icon, drawn from the launcher's own foreground layer so the two always match.
  * Launchers show the middle 72 of the layer's 108 units, so it is drawn 1.5x larger and clipped.
  */
 @Composable
-internal fun ShelvedMark(modifier: Modifier = Modifier) {
+internal fun ShelvedMark(modifier: Modifier = Modifier, size: Dp = MarkSize) {
+    val shape = RoundedCornerShape(size * .29f)
     Box(
         modifier
-            .size(MarkSize)
-            .clip(MarkShape)
+            .size(size)
+            .clip(shape)
             .background(Surface)
-            .border(1.dp, Color.White.copy(alpha = .10f), MarkShape),
+            .border(1.dp, Color.White.copy(alpha = .10f), shape),
         contentAlignment = Alignment.Center,
     ) {
         Image(
             painterResource(R.drawable.shelved_icon_foreground),
             contentDescription = null,
-            modifier = Modifier.requiredSize(MarkSize * 1.5f),
+            modifier = Modifier.requiredSize(size * 1.5f),
         )
     }
 }

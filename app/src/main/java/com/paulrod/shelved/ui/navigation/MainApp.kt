@@ -28,6 +28,7 @@ import com.paulrod.shelved.data.sync.LibrarySessionCoordinator
 import com.paulrod.shelved.data.sync.LibrarySyncCoordinator
 import com.paulrod.shelved.data.sync.LibrarySnapshot
 import com.paulrod.shelved.ui.ShelvedViewModel
+import com.paulrod.shelved.ui.about.AboutScreen
 import com.paulrod.shelved.ui.account.AccountViewModel
 import com.paulrod.shelved.ui.account.AccountUiState
 import com.paulrod.shelved.ui.account.AccountAuthScreen
@@ -147,6 +148,11 @@ internal fun MainApp(
         return
     }
 
+    if (openPage == MainPage.ABOUT) {
+        AboutScreen(onBack = { openPage = null })
+        return
+    }
+
     MainNavigation(
         shelvedViewModel = shelvedViewModel,
         backlogViewModel = backlogViewModel,
@@ -154,11 +160,12 @@ internal fun MainApp(
         accountViewModel = accountViewModel,
         accountState = accountState,
         onOpenSettings = { openPage = MainPage.SETTINGS },
+        onOpenAbout = { openPage = MainPage.ABOUT },
     )
 }
 
 /** Full-screen pages opened on top of the tabs. */
-private enum class MainPage { SETTINGS }
+private enum class MainPage { SETTINGS, ABOUT }
 
 @Composable
 private fun MainNavigation(
@@ -168,6 +175,7 @@ private fun MainNavigation(
     accountViewModel: AccountViewModel,
     accountState: AccountUiState,
     onOpenSettings: () -> Unit,
+    onOpenAbout: () -> Unit,
 ) {
     var destination by rememberSaveable { mutableStateOf(Destination.BACKLOG) }
     val backlogState by backlogViewModel.uiState.collectAsStateWithLifecycle()
@@ -217,6 +225,7 @@ private fun MainNavigation(
                     onSignIn = accountViewModel::showSignIn,
                     onSignOut = accountViewModel::signOut,
                     onOpenSettings = onOpenSettings,
+                    onOpenAbout = onOpenAbout,
                 )
             }
         }
