@@ -5,7 +5,10 @@ import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.DisposableEffect
@@ -29,11 +32,14 @@ import com.paulrod.shelved.ui.account.AccountUiState
 import com.paulrod.shelved.ui.account.AccountAuthScreen
 import com.paulrod.shelved.ui.backlog.BacklogScreen
 import com.paulrod.shelved.ui.backlog.BacklogViewModel
+import com.paulrod.shelved.ui.components.FrostedStatusBar
 import com.paulrod.shelved.ui.profile.ProfileScreen
 import com.paulrod.shelved.ui.profile.ProfileViewModel
 import com.paulrod.shelved.ui.search.SearchScreen
 import com.paulrod.shelved.ui.stats.StatsScreen
 import com.paulrod.shelved.ui.theme.Background
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
 
 @Composable
 internal fun MainApp(
@@ -129,40 +135,47 @@ private fun MainNavigation(
     val navBarState = rememberNavBarCollapseState()
     // A new tab starts at the top of its content, so show the full bar again.
     LaunchedEffect(destination) { navBarState.expand() }
-    // The bar floats over the content; lists pad their end so nothing stays hidden under it.
-    val contentPadding = PaddingValues(bottom = floatingNavigationClearance())
+    // Content runs edge to edge under the status bar and floating nav; lists pad both ends
+    // so their first and last items start clear of them.
+    val contentPadding = PaddingValues(
+        top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding(),
+        bottom = floatingNavigationClearance(),
+    )
+    val hazeState = rememberHazeState()
 
     Box(
         Modifier
             .fillMaxSize()
-            .background(Background)
             .nestedScroll(navBarState.nestedScrollConnection),
     ) {
-        when (destination) {
-            Destination.BACKLOG -> BacklogScreen(
-                state = backlogState,
-                addSearchState = addSearchState,
-                contentPadding = contentPadding,
-                onAction = backlogViewModel::onAction,
-                onAddSearchQueryChanged = backlogViewModel::onAddSearchQueryChanged,
-                onAddSearchRetry = backlogViewModel::retryAddSearch,
-                onAddSearchGameSelected = backlogViewModel::onAddSearchGameSelected,
-            )
-            Destination.SEARCH -> SearchScreen(
-                state = searchState,
-                contentPadding = contentPadding,
-                onAction = shelvedViewModel::onSearchAction,
-            )
-            Destination.STATS -> StatsScreen(statsState, contentPadding)
-            Destination.PROFILE -> ProfileScreen(
-                state = profileState,
-                accountSession = accountState.session,
-                contentPadding = contentPadding,
-                onAction = profileViewModel::onAction,
-                onSignIn = accountViewModel::showSignIn,
-                onSignOut = accountViewModel::signOut,
-            )
+        Box(Modifier.fillMaxSize().background(Background).hazeSource(hazeState)) {
+            when (destination) {
+                Destination.BACKLOG -> BacklogScreen(
+                    state = backlogState,
+                    addSearchState = addSearchState,
+                    contentPadding = contentPadding,
+                    onAction = backlogViewModel::onAction,
+                    onAddSearchQueryChanged = backlogViewModel::onAddSearchQueryChanged,
+                    onAddSearchRetry = backlogViewModel::retryAddSearch,
+                    onAddSearchGameSelected = backlogViewModel::onAddSearchGameSelected,
+                )
+                Destination.SEARCH -> SearchScreen(
+                    state = searchState,
+                    contentPadding = contentPadding,
+                    onAction = shelvedViewModel::onSearchAction,
+                )
+                Destination.STATS -> StatsScreen(statsState, contentPadding)
+                Destination.PROFILE -> ProfileScreen(
+                    state = profileState,
+                    accountSession = accountState.session,
+                    contentPadding = contentPadding,
+                    onAction = profileViewModel::onAction,
+                    onSignIn = accountViewModel::showSignIn,
+                    onSignOut = accountViewModel::signOut,
+                )
+            }
         }
+        FrostedStatusBar(hazeState, Modifier.align(Alignment.TopCenter))
         FloatingNavigation(
             selected = destination,
             collapsed = navBarState.isCollapsed,

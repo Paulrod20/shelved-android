@@ -1,9 +1,9 @@
 package com.paulrod.shelved.ui.components
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Gamepad
 import androidx.compose.material3.Icon
@@ -24,32 +23,37 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.paulrod.shelved.ui.theme.Accent
-import com.paulrod.shelved.ui.theme.Background
 import com.paulrod.shelved.ui.theme.TextMuted
 import com.paulrod.shelved.ui.theme.TextPrimary
 
+/**
+ * Full-height screen body. Content runs edge to edge behind the status bar and floating nav,
+ * so each screen's list owns its header and pads itself with the padding it is given.
+ */
 @Composable
-fun ShelvedScreen(
+fun ShelvedScreen(content: @Composable BoxScope.() -> Unit) {
+    Box(Modifier.fillMaxSize().padding(horizontal = 16.dp), content = content)
+}
+
+/** Screen title row. Lives inside each screen's list so it scrolls away with the content. */
+@Composable
+fun ShelvedHeader(
     title: String,
     actions: @Composable () -> Unit = {},
-    content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(Modifier.fillMaxSize().background(Background).statusBarsPadding().padding(horizontal = 16.dp)) {
-        Row(
-            Modifier.fillMaxWidth().height(64.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Text(
-                title,
-                color = TextPrimary,
-                fontSize = 22.sp,
-                fontWeight = FontWeight.SemiBold,
-                letterSpacing = (-.3).sp,
-            )
-            actions()
-        }
-        content()
+    Row(
+        Modifier.fillMaxWidth().height(64.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(
+            title,
+            color = TextPrimary,
+            fontSize = 22.sp,
+            fontWeight = FontWeight.SemiBold,
+            letterSpacing = (-.3).sp,
+        )
+        actions()
     }
 }
 

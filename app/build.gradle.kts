@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "com.paulrod.shelved"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.paulrod.shelved"
@@ -57,6 +57,8 @@ dependencies {
     implementation(libs.androidx.compose.material.icons.extended)
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
+    implementation(libs.haze)
+    implementation(libs.haze.blur)
 
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.auth)

@@ -1,5 +1,6 @@
 package com.paulrod.shelved.ui.search
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -23,6 +24,7 @@ import com.paulrod.shelved.ui.components.CatalogGameSheet
 import com.paulrod.shelved.ui.components.SearchField
 import com.paulrod.shelved.ui.components.SearchFailurePanel
 import com.paulrod.shelved.ui.components.SearchResultRow
+import com.paulrod.shelved.ui.components.ShelvedHeader
 import com.paulrod.shelved.ui.components.ShelvedScreen
 import com.paulrod.shelved.ui.theme.Accent
 import com.paulrod.shelved.ui.theme.TextMuted
@@ -34,24 +36,28 @@ fun SearchScreen(
     contentPadding: PaddingValues,
     onAction: (SearchAction) -> Unit,
 ) {
-    ShelvedScreen("Search") {
-        SearchField(state.query) { onAction(SearchAction.QueryChanged(it)) }
-        when (val status = state.status) {
-            SearchStatus.Loading -> CircularProgressIndicator(
-                color = Accent,
-                modifier = Modifier.align(Alignment.CenterHorizontally).padding(24.dp),
-            )
-            is SearchStatus.Error -> SearchFailurePanel(
-                failure = status.failure,
-                onRetry = { onAction(SearchAction.RetryRequested) },
-                modifier = Modifier.padding(top = 16.dp),
-            )
-            SearchStatus.Ready -> if (state.results.isEmpty()) {
-                Text("No games found.", color = TextMuted, modifier = Modifier.padding(top = 16.dp))
-            }
-            SearchStatus.Idle -> SearchPrompt()
-        }
+    ShelvedScreen {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = contentPadding) {
+            item(key = "header") { ShelvedHeader("Search") }
+            item(key = "field") {
+                SearchField(state.query) { onAction(SearchAction.QueryChanged(it)) }
+            }
+            item(key = "status") {
+                when (val status = state.status) {
+                    SearchStatus.Loading -> Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator(color = Accent, modifier = Modifier.padding(24.dp))
+                    }
+                    is SearchStatus.Error -> SearchFailurePanel(
+                        failure = status.failure,
+                        onRetry = { onAction(SearchAction.RetryRequested) },
+                        modifier = Modifier.padding(top = 16.dp),
+                    )
+                    SearchStatus.Ready -> if (state.results.isEmpty()) {
+                        Text("No games found.", color = TextMuted, modifier = Modifier.padding(top = 16.dp))
+                    }
+                    SearchStatus.Idle -> SearchPrompt()
+                }
+            }
             items(state.results, key = { it.id }) { game ->
                 SearchResultRow(game) { onAction(SearchAction.GameSelected(game)) }
             }

@@ -40,6 +40,7 @@ import com.paulrod.shelved.data.model.Platform
 import com.paulrod.shelved.data.model.Profile
 import com.paulrod.shelved.ui.components.GameCover
 import com.paulrod.shelved.ui.components.SectionLabel
+import com.paulrod.shelved.ui.components.ShelvedHeader
 import com.paulrod.shelved.ui.components.ShelvedScreen
 import com.paulrod.shelved.ui.components.ShelvedSheet
 import com.paulrod.shelved.ui.theme.Accent
@@ -56,14 +57,17 @@ fun ProfileScreen(
     onSignIn: () -> Unit,
     onSignOut: () -> Unit,
 ) {
-    ShelvedScreen("Profile", actions = {
-        Row {
-            HeaderButton(Icons.Default.Edit, "Edit") { onAction(ProfileAction.EditRequested) }
-            Spacer(Modifier.width(8.dp))
-            HeaderButton(Icons.Default.MoreHoriz, "Menu") { onAction(ProfileAction.MenuRequested) }
-        }
-    }) {
+    ShelvedScreen {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = contentPadding) {
+            item(key = "header") {
+                ShelvedHeader("Profile", actions = {
+                    Row {
+                        HeaderButton(Icons.Default.Edit, "Edit") { onAction(ProfileAction.EditRequested) }
+                        Spacer(Modifier.width(8.dp))
+                        HeaderButton(Icons.Default.MoreHoriz, "Menu") { onAction(ProfileAction.MenuRequested) }
+                    }
+                })
+            }
             item { ProfileIdentity(state.profile, state.games.size) }
             item { SectionLabel("Bio"); ProfileText(state.profile.bio, "Tap Edit to add a bio.") }
             item {
