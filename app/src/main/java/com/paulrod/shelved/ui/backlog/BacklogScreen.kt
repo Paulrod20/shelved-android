@@ -3,6 +3,7 @@ package com.paulrod.shelved.ui.backlog
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -33,6 +34,7 @@ import com.paulrod.shelved.ui.theme.TextPrimary
 fun BacklogScreen(
     state: BacklogUiState,
     addSearchState: SearchUiState,
+    contentPadding: PaddingValues,
     onAction: (BacklogAction) -> Unit,
     onAddSearchQueryChanged: (String) -> Unit,
     onAddSearchRetry: () -> Unit,
@@ -55,6 +57,7 @@ fun BacklogScreen(
             state.visibleGames.isNotEmpty() -> BacklogGameGrid(
                 games = state.visibleGames,
                 selectedGameIds = state.selectedGameIds,
+                contentPadding = contentPadding,
                 onSelect = { game ->
                     onAction(
                         if (isSelecting) BacklogAction.GameSelectionToggled(game.id)
@@ -63,8 +66,8 @@ fun BacklogScreen(
                 },
                 onLongPress = { onAction(BacklogAction.GameLongPressed(it.id)) },
             )
-            state.searchQuery.isNotBlank() -> NoBacklogMatches(state.searchQuery, Modifier.fillMaxSize())
-            else -> EmptyLibrary(state.statusFilter == null, Modifier.fillMaxSize()) {
+            state.searchQuery.isNotBlank() -> NoBacklogMatches(state.searchQuery, Modifier.fillMaxSize().padding(contentPadding))
+            else -> EmptyLibrary(state.statusFilter == null, Modifier.fillMaxSize().padding(contentPadding)) {
                 onAction(BacklogAction.AddRequested)
             }
         }

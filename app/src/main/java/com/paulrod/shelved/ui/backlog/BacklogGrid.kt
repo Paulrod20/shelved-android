@@ -1,6 +1,7 @@
 package com.paulrod.shelved.ui.backlog
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -18,12 +19,14 @@ import com.paulrod.shelved.ui.components.GameCard
 internal fun BacklogGameGrid(
     games: List<Game>,
     selectedGameIds: Set<String>,
+    contentPadding: PaddingValues,
     onSelect: (Game) -> Unit,
     onLongPress: (Game) -> Unit,
 ) {
     LazyVerticalGrid(
         columns = GridCells.Fixed(3),
         modifier = Modifier.fillMaxSize(),
+        contentPadding = contentPadding,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {

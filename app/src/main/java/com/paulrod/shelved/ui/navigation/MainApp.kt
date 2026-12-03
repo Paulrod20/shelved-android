@@ -2,10 +2,10 @@ package com.paulrod.shelved.ui.navigation
 
 import android.content.Context
 import android.util.Log
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.DisposableEffect
@@ -15,7 +15,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.paulrod.shelved.AppContainer
@@ -124,33 +126,47 @@ private fun MainNavigation(
     val profileState by profileViewModel.uiState.collectAsStateWithLifecycle()
     val statsState by shelvedViewModel.statsUiState.collectAsStateWithLifecycle()
 
-    Scaffold(
-        containerColor = Background,
-        bottomBar = { FloatingNavigation(destination) { destination = it } },
-    ) { contentPadding ->
-        Box(Modifier.fillMaxSize().padding(bottom = contentPadding.calculateBottomPadding())) {
-            when (destination) {
-                Destination.BACKLOG -> BacklogScreen(
-                    state = backlogState,
-                    addSearchState = addSearchState,
-                    onAction = backlogViewModel::onAction,
-                    onAddSearchQueryChanged = backlogViewModel::onAddSearchQueryChanged,
-                    onAddSearchRetry = backlogViewModel::retryAddSearch,
-                    onAddSearchGameSelected = backlogViewModel::onAddSearchGameSelected,
-                )
-                Destination.SEARCH -> SearchScreen(
-                    state = searchState,
-                    onAction = shelvedViewModel::onSearchAction,
-                )
-                Destination.STATS -> StatsScreen(statsState)
-                Destination.PROFILE -> ProfileScreen(
-                    state = profileState,
-                    accountSession = accountState.session,
-                    onAction = profileViewModel::onAction,
-                    onSignIn = accountViewModel::showSignIn,
-                    onSignOut = accountViewModel::signOut,
-                )
-            }
+    val navBarState = rememberNavBarCollapseState()
+    // A new tab starts at the top of its content, so show the full bar again.
+    LaunchedEffect(destination) { navBarState.expand() }
+    // The bar floats over the content; lists pad their end so nothing stays hidden under it.
+    val contentPadding = PaddingValues(bottom = floatingNavigationClearance())
+
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(Background)
+            .nestedScroll(navBarState.nestedScrollConnection),
+    ) {
+        when (destination) {
+            Destination.BACKLOG -> BacklogScreen(
+                state = backlogState,
+                addSearchState = addSearchState,
+                contentPadding = contentPadding,
+                onAction = backlogViewModel::onAction,
+                onAddSearchQueryChanged = backlogViewModel::onAddSearchQueryChanged,
+                onAddSearchRetry = backlogViewModel::retryAddSearch,
+                onAddSearchGameSelected = backlogViewModel::onAddSearchGameSelected,
+            )
+            Destination.SEARCH -> SearchScreen(
+                state = searchState,
+                contentPadding = contentPadding,
+                onAction = shelvedViewModel::onSearchAction,
+            )
+            Destination.STATS -> StatsScreen(statsState, contentPadding)
+            Destination.PROFILE -> ProfileScreen(
+                state = profileState,
+                accountSession = accountState.session,
+                contentPadding = contentPadding,
+                onAction = profileViewModel::onAction,
+                onSignIn = accountViewModel::showSignIn,
+                onSignOut = accountViewModel::signOut,
+            )
         }
+        FloatingNavigation(
+            selected = destination,
+            collapsed = navBarState.isCollapsed,
+            modifier = Modifier.align(Alignment.BottomCenter),
+        ) { destination = it }
     }
 }

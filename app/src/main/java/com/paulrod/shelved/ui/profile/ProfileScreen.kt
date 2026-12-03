@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -50,6 +51,7 @@ import com.paulrod.shelved.ui.theme.TextPrimary
 fun ProfileScreen(
     state: ProfileUiState,
     accountSession: AuthSession,
+    contentPadding: PaddingValues,
     onAction: (ProfileAction) -> Unit,
     onSignIn: () -> Unit,
     onSignOut: () -> Unit,
@@ -61,7 +63,7 @@ fun ProfileScreen(
             HeaderButton(Icons.Default.MoreHoriz, "Menu") { onAction(ProfileAction.MenuRequested) }
         }
     }) {
-        LazyColumn(Modifier.fillMaxSize()) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = contentPadding) {
             item { ProfileIdentity(state.profile, state.games.size) }
             item { SectionLabel("Bio"); ProfileText(state.profile.bio, "Tap Edit to add a bio.") }
             item {

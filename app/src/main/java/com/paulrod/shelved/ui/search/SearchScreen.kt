@@ -1,6 +1,7 @@
 package com.paulrod.shelved.ui.search
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -30,6 +31,7 @@ import com.paulrod.shelved.ui.theme.TextPrimary
 @Composable
 fun SearchScreen(
     state: SearchUiState,
+    contentPadding: PaddingValues,
     onAction: (SearchAction) -> Unit,
 ) {
     ShelvedScreen("Search") {
@@ -49,7 +51,7 @@ fun SearchScreen(
             }
             SearchStatus.Idle -> SearchPrompt()
         }
-        LazyColumn(Modifier.fillMaxSize()) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = contentPadding) {
             items(state.results, key = { it.id }) { game ->
                 SearchResultRow(game) { onAction(SearchAction.GameSelected(game)) }
             }

@@ -1,9 +1,11 @@
 package com.paulrod.shelved.ui.stats
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
@@ -14,12 +16,12 @@ import com.paulrod.shelved.ui.components.SectionLabel
 import com.paulrod.shelved.ui.components.ShelvedScreen
 
 @Composable
-fun StatsScreen(state: StatsUiState) {
+fun StatsScreen(state: StatsUiState, contentPadding: PaddingValues) {
     ShelvedScreen("Stats") {
         if (state.isEmpty) {
-            EmptyLibrary(true, Modifier.fillMaxSize())
+            EmptyLibrary(true, Modifier.fillMaxSize().padding(contentPadding))
         } else {
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = contentPadding) {
                 item { StatsSummaryCard(state) }
 
                 item { SectionLabel("Library progress") }
