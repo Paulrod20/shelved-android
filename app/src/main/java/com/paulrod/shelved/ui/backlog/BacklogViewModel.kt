@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class BacklogViewModel(
@@ -37,7 +38,6 @@ class BacklogViewModel(
     ) { games, controls, settings ->
         val sortOrder = settings.backlogSort()
         BacklogUiState(
-            allGames = games,
             visibleGames = filteredAndSortedGames(games, controls.statusFilter, controls.searchQuery, sortOrder),
             statusFilter = controls.statusFilter,
             searchQuery = controls.searchQuery,
@@ -250,7 +250,3 @@ private data class BacklogControls(
 
 internal fun UserPreferences.backlogSort(): BacklogSort =
     BacklogSort.entries.find { it.name == backlogSortName } ?: BacklogSort.RECENTLY_ADDED
-
-private inline fun <T> MutableStateFlow<T>.update(transform: (T) -> T) {
-    value = transform(value)
-}

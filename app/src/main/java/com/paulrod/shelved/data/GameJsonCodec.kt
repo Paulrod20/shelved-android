@@ -56,5 +56,5 @@ private fun JSONObject.readNotes(): List<GameNote> {
     )
 }
 
-private fun JSONObject.optNullableString(key: String): String? =
+internal fun JSONObject.optNullableString(key: String): String? =
     if (!has(key) || isNull(key)) null else optString(key).takeIf { it.isNotBlank() }

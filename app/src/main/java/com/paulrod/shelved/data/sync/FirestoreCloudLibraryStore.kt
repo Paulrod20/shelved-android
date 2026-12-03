@@ -99,13 +99,6 @@ class FirestoreCloudLibraryStore(
         favoriteGameIds = stringList("favoriteGameIds").distinct(),
     )
 
-    private fun Any?.asStringMap(): Map<String, Any?>? =
-        (this as? Map<*, *>)?.entries?.associate { (key, value) -> key.toString() to value }
-
-    private fun Map<String, Any?>.string(key: String) = this[key] as? String
-    private fun Map<String, Any?>.stringList(key: String) =
-        (this[key] as? List<*>)?.mapNotNull { it as? String }.orEmpty()
-
     private companion object {
         const val USERS_COLLECTION = "users"
         const val GAMES_COLLECTION = "games"

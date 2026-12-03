@@ -125,9 +125,6 @@ class ShelvedRepository private constructor(context: Context) :
         else -> runCatching { Platform.valueOf(value) }.getOrNull()
     }
 
-    private fun JSONObject.optNullableString(key: String): String? =
-        if (!has(key) || isNull(key)) null else optString(key).takeIf { it.isNotBlank() }
-
     companion object {
         @Volatile
         private var instance: ShelvedRepository? = null

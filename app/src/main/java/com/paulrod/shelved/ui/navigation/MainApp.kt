@@ -1,7 +1,6 @@
 package com.paulrod.shelved.ui.navigation
 
 import android.content.Context
-import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -11,21 +10,16 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.paulrod.shelved.AppContainer
-import com.paulrod.shelved.data.sync.LibrarySessionCoordinator
-import com.paulrod.shelved.data.sync.LibrarySyncCoordinator
 import com.paulrod.shelved.data.sync.LibrarySnapshot
 import com.paulrod.shelved.ui.ShelvedViewModel
 import com.paulrod.shelved.ui.about.AboutScreen
@@ -50,41 +44,12 @@ internal fun MainApp(
     container: AppContainer,
     activityContext: Context,
 ) {
-    val persistentRepository = container.persistentRepository
-    val trialRepository = container.trialRepository
     val repository = container.activeRepository
     val imageStore = container.profileImageStore
     val coverImageStore = container.gameCoverImageStore
     val authRepository = container.authRepository
-    val syncScope = rememberCoroutineScope()
-    val syncCoordinator = remember(container) {
-        LibrarySyncCoordinator(
-            localStore = persistentRepository,
-            cloudStore = container.cloudLibraryStore,
-            onError = { error -> Log.e("LibrarySync", "Cloud library sync failed.", error) },
-        )
-    }
-    val sessionCoordinator = remember(container, syncScope) {
-        LibrarySessionCoordinator(
-            persistentRepository = persistentRepository,
-            trialRepository = trialRepository,
-            activeRepository = repository,
-            synchronizer = syncCoordinator,
-            sessionProvider = authRepository,
-            ownerStore = container.libraryOwnerStore,
-            scope = syncScope,
-        )
-    }
-    DisposableEffect(sessionCoordinator) {
-        val sessionJob = sessionCoordinator.start()
-        onDispose(sessionJob::cancel)
-    }
-    LaunchedEffect(persistentRepository, imageStore, coverImageStore) {
-        imageStore.prune(setOfNotNull(persistentRepository.profile.value.profileImagePath))
-        coverImageStore.prune(
-            persistentRepository.games.value.mapNotNullTo(mutableSetOf()) { it.customCoverImagePath },
-        )
-    }
+    // Created once per app open, not per screen rebuild (see LibrarySessionViewModel).
+    viewModel { LibrarySessionViewModel(container) }
     val shelvedViewModel: ShelvedViewModel = viewModel {
         ShelvedViewModel(repository, container.gameCatalog)
     }

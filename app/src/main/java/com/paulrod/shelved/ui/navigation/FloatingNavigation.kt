@@ -34,7 +34,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -101,11 +100,15 @@ fun FloatingNavigation(
         Destination.entries.forEach { item ->
             val active = item == selected
             val tint by animateColorAsState(if (active) Accent else TextMuted, label = "tab tint")
-            val scale by animateFloatAsState(if (active) 1f else .94f, label = "tab scale")
+            // Read in the draw phase so the animation doesn't recompose the tab every frame.
+            val scale = animateFloatAsState(if (active) 1f else .94f, label = "tab scale")
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .scale(scale)
+                    .graphicsLayer {
+                        scaleX = scale.value
+                        scaleY = scale.value
+                    }
                     .clip(RoundedCornerShape(25.dp))
                     .background(if (active) Accent.copy(alpha = .17f) else Color.Transparent)
                     .clickable(

@@ -9,5 +9,6 @@ class ShelvedApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         AppCheckProviderInstaller.install()
+        container.preload()
     }
 }

@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class ProfileViewModel(
@@ -150,7 +151,3 @@ private data class ProfileControls(
     val hasProfileImageError: Boolean = false,
     val editingProfileImagePath: String? = null,
 )
-
-private inline fun <T> MutableStateFlow<T>.update(transform: (T) -> T) {
-    value = transform(value)
-}

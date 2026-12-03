@@ -14,7 +14,6 @@ enum class BacklogSort(val label: String) {
 }
 
 data class BacklogUiState(
-    val allGames: List<Game> = emptyList(),
     val visibleGames: List<Game> = emptyList(),
     val statusFilter: GameStatus? = null,
     val searchQuery: String = "",

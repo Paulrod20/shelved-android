@@ -44,12 +44,12 @@ internal fun Map<String, Any?>.toCloudGame(id: String): Game? {
     )
 }
 
-private fun Any?.asStringMap(): Map<String, Any?>? =
+internal fun Any?.asStringMap(): Map<String, Any?>? =
     (this as? Map<*, *>)?.entries?.associate { (key, value) -> key.toString() to value }
 
-private fun Map<String, Any?>.string(key: String) = this[key] as? String
+internal fun Map<String, Any?>.string(key: String) = this[key] as? String
 private fun Map<String, Any?>.number(key: String) = this[key] as? Number
-private fun Map<String, Any?>.stringList(key: String) =
+internal fun Map<String, Any?>.stringList(key: String) =
     (this[key] as? List<*>)?.mapNotNull { it as? String }.orEmpty()
 
 private fun Map<String, Any?>.mapList(key: String) =
