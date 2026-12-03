@@ -1,6 +1,8 @@
 package com.paulrod.shelved.ui.onboarding
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -13,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -27,7 +30,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -35,7 +40,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.paulrod.shelved.R
 import com.paulrod.shelved.ui.theme.Accent
-import com.paulrod.shelved.ui.theme.AccentText
 import com.paulrod.shelved.ui.theme.Border
 import com.paulrod.shelved.ui.theme.Surface
 import com.paulrod.shelved.ui.theme.SurfaceElevated
@@ -87,13 +91,28 @@ internal fun OnboardingTopBar(progress: Int, canGoBack: Boolean, onBack: () -> U
     }
 }
 
+private val MarkSize = 116.dp
+private val MarkShape = RoundedCornerShape(34.dp)
+
+/**
+ * The app icon, drawn from the launcher's own foreground layer so the two always match.
+ * Launchers show the middle 72 of the layer's 108 units, so it is drawn 1.5x larger and clipped.
+ */
 @Composable
 internal fun ShelvedMark(modifier: Modifier = Modifier) {
     Box(
-        modifier.size(116.dp).clip(RoundedCornerShape(34.dp)).background(Accent),
+        modifier
+            .size(MarkSize)
+            .clip(MarkShape)
+            .background(Surface)
+            .border(1.dp, Color.White.copy(alpha = .10f), MarkShape),
         contentAlignment = Alignment.Center,
     ) {
-        Text("S", color = AccentText, fontSize = 64.sp, fontWeight = FontWeight.Black, letterSpacing = (-4).sp)
+        Image(
+            painterResource(R.drawable.shelved_icon_foreground),
+            contentDescription = null,
+            modifier = Modifier.requiredSize(MarkSize * 1.5f),
+        )
     }
 }
 

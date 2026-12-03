@@ -33,6 +33,7 @@ import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.paulrod.shelved.data.model.Game
+import com.paulrod.shelved.data.model.sharpIgdbCoverUrl
 import com.paulrod.shelved.ui.theme.Accent
 import com.paulrod.shelved.ui.theme.AccentText
 import com.paulrod.shelved.ui.theme.SurfaceElevated
@@ -98,7 +99,8 @@ fun GameCover(game: Game, modifier: Modifier = Modifier) {
     }
 }
 
-internal fun Game.coverModel(): Any? = customCoverImagePath?.let(::File) ?: coverImageUrl
+internal fun Game.coverModel(): Any? =
+    customCoverImagePath?.let(::File) ?: coverImageUrl?.let(::sharpIgdbCoverUrl)
 
 @Composable
 private fun BoxScope.SelectionOverlay() {

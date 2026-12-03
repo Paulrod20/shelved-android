@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.paulrod.shelved.ui.theme.Background
 import dev.chrisbanes.haze.HazeInput
@@ -16,11 +18,15 @@ import dev.chrisbanes.haze.blur.HazeColorEffect
 import dev.chrisbanes.haze.blur.hazeBlur
 
 // Hoisted because Haze compares custom styles by identity.
-// The dark tint keeps the white status icons readable over bright game art.
+// Kept deliberately light, like X: content stays almost readable under the status bar, with
+// just enough softening and darkening to keep the white status icons legible.
 private val FrostedStyle = HazeBlurStyle {
-    blurRadius(24.dp)
+    blurRadius(8.dp)
     backgroundColor(Background)
-    colorEffects(listOf(HazeColorEffect.tint(Background.copy(alpha = .55f))))
+    colorEffects(listOf(HazeColorEffect.tint(Background.copy(alpha = .15f))))
+    // Full strength behind the clock and icons, then fading to nothing by the bottom edge,
+    // so there's no visible line where the strip ends.
+    mask(Brush.verticalGradient(0f to Color.Black, .45f to Color.Black, 1f to Color.Transparent))
 }
 
 /**

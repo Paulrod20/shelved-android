@@ -45,7 +45,7 @@ export function toShelvedGame(game: IgdbGame, timeToBeat?: IgdbTimeToBeat): Shel
   return {
     id: `igdb:${game.id}`,
     name: game.name,
-    coverImageUrl: imageId ? `https://images.igdb.com/igdb/image/upload/t_cover_big/${imageId}.jpg` : null,
+    coverImageUrl: imageId ? `https://images.igdb.com/igdb/image/upload/t_cover_big_2x/${imageId}.jpg` : null,
     released: game.first_release_date ? new Date(game.first_release_date * 1000).toISOString().slice(0, 10) : null,
     playtime: playtimeSeconds ? Math.max(1, Math.round(playtimeSeconds / 3600)) : null,
     platforms: game.platforms?.map((platform) => platform.name).filter((name): name is string => Boolean(name)) ?? [],
