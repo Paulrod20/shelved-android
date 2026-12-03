@@ -1,5 +1,6 @@
 package com.paulrod.shelved.ui.backlog
 
+import com.paulrod.shelved.data.settings.DEFAULT_BACKLOG_COLUMNS
 import com.paulrod.shelved.data.model.Game
 import com.paulrod.shelved.data.model.GameStatus
 import com.paulrod.shelved.data.cover.CoverCropRequest
@@ -19,6 +20,7 @@ data class BacklogUiState(
     val searchQuery: String = "",
     val isSearchVisible: Boolean = false,
     val sortOrder: BacklogSort = BacklogSort.RECENTLY_ADDED,
+    val gridColumns: Int = DEFAULT_BACKLOG_COLUMNS,
     val isSortSheetVisible: Boolean = false,
     val isAddSheetVisible: Boolean = false,
     val selectedGame: Game? = null,

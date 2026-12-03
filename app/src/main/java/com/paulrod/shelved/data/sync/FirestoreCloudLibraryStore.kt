@@ -11,7 +11,7 @@ import kotlinx.coroutines.tasks.await
 
 class FirestoreCloudLibraryStore(
     private val firestore: FirebaseFirestore = FirebaseFirestore.getInstance(),
-) : CloudLibraryStore {
+) : CloudLibraryStore, CloudLibraryEraser {
     override suspend fun load(userId: String): LibrarySnapshot? {
         val user = userDocument(userId).get().await()
         val gameDocuments = user.reference.collection(GAMES_COLLECTION).get().await().documents
@@ -67,6 +67,16 @@ class FirestoreCloudLibraryStore(
         operations.chunked(MAX_BATCH_OPERATIONS).forEach { operationsInBatch ->
             firestore.runBatch { batch -> operationsInBatch.forEach { it(batch) } }.await()
         }
+    }
+
+    override suspend fun deleteLibrary(userId: String) {
+        val user = userDocument(userId)
+        // Firestore doesn't delete subcollections with their parent, so remove each game first.
+        val games = user.collection(GAMES_COLLECTION).get().await().documents
+        games.chunked(MAX_BATCH_OPERATIONS).forEach { chunk ->
+            firestore.runBatch { batch -> chunk.forEach { batch.delete(it.reference) } }.await()
+        }
+        user.delete().await()
     }
 
     private fun userDocument(userId: String) =

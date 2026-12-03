@@ -56,6 +56,7 @@ fun ProfileScreen(
     onAction: (ProfileAction) -> Unit,
     onSignIn: () -> Unit,
     onSignOut: () -> Unit,
+    onOpenSettings: () -> Unit,
 ) {
     ShelvedScreen {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = contentPadding) {
@@ -101,12 +102,20 @@ fun ProfileScreen(
     }
     if (state.isMenuSheetVisible) {
         ShelvedSheet("Menu", { onAction(ProfileAction.MenuDismissed) }) {
-            listOf("Settings", "About Shelved").forEach { item ->
+            val items = listOf(
+                "Settings" to onOpenSettings,
+                "About Shelved" to {},
+            )
+            items.forEach { (label, open) ->
                 Text(
-                    item,
+                    label,
                     color = TextPrimary,
                     fontSize = 16.sp,
-                    modifier = Modifier.fillMaxWidth().clickable { onAction(ProfileAction.MenuDismissed) }
+                    modifier = Modifier.fillMaxWidth()
+                        .clickable {
+                            onAction(ProfileAction.MenuDismissed)
+                            open()
+                        }
                         .padding(vertical = 16.dp),
                 )
             }

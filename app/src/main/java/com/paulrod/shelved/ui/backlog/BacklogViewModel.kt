@@ -8,6 +8,8 @@ import com.paulrod.shelved.data.cover.CoverCropRequest
 import com.paulrod.shelved.data.cover.GameCoverImageStorage
 import com.paulrod.shelved.data.model.Game
 import com.paulrod.shelved.data.model.GameStatus
+import com.paulrod.shelved.data.settings.UserPreferences
+import com.paulrod.shelved.data.settings.UserPreferencesStore
 import com.paulrod.shelved.ui.search.GameSearchController
 import com.paulrod.shelved.ui.search.SearchUiState
 import kotlinx.coroutines.CancellationException
@@ -22,19 +24,26 @@ class BacklogViewModel(
     private val repository: ShelvedDataRepository,
     private val coverImageStorage: GameCoverImageStorage,
     catalog: GameCatalog,
+    private val preferences: UserPreferencesStore,
 ) : ViewModel() {
     private val controls = MutableStateFlow(BacklogControls())
     private val addSearch = GameSearchController(viewModelScope, catalog)
     private var gameEditorSession = 0L
 
-    val uiState: StateFlow<BacklogUiState> = combine(repository.games, controls) { games, controls ->
+    val uiState: StateFlow<BacklogUiState> = combine(
+        repository.games,
+        controls,
+        preferences.preferences,
+    ) { games, controls, settings ->
+        val sortOrder = settings.backlogSort()
         BacklogUiState(
             allGames = games,
-            visibleGames = filteredAndSortedGames(games, controls.statusFilter, controls.searchQuery, controls.sortOrder),
+            visibleGames = filteredAndSortedGames(games, controls.statusFilter, controls.searchQuery, sortOrder),
             statusFilter = controls.statusFilter,
             searchQuery = controls.searchQuery,
             isSearchVisible = controls.isSearchVisible,
-            sortOrder = controls.sortOrder,
+            sortOrder = sortOrder,
+            gridColumns = settings.backlogColumns,
             isSortSheetVisible = controls.isSortSheetVisible,
             isAddSheetVisible = controls.isAddSheetVisible,
             selectedGame = controls.selectedGame,
@@ -57,8 +66,9 @@ class BacklogViewModel(
             is BacklogAction.StatusSelected -> controls.update { it.copy(statusFilter = action.status) }
             BacklogAction.SortRequested -> controls.update { it.copy(isSortSheetVisible = true) }
             BacklogAction.SortDismissed -> controls.update { it.copy(isSortSheetVisible = false) }
-            is BacklogAction.SortSelected -> controls.update {
-                it.copy(sortOrder = action.sort, isSortSheetVisible = false)
+            is BacklogAction.SortSelected -> {
+                preferences.setBacklogSort(action.sort.name)
+                controls.update { it.copy(isSortSheetVisible = false) }
             }
             BacklogAction.AddRequested -> {
                 resetAddSearch()
@@ -229,7 +239,6 @@ private data class BacklogControls(
     val statusFilter: GameStatus? = null,
     val searchQuery: String = "",
     val isSearchVisible: Boolean = false,
-    val sortOrder: BacklogSort = BacklogSort.RECENTLY_ADDED,
     val isSortSheetVisible: Boolean = false,
     val isAddSheetVisible: Boolean = false,
     val selectedGame: Game? = null,
@@ -238,6 +247,9 @@ private data class BacklogControls(
     val isCoverImageLoading: Boolean = false,
     val hasCoverImageError: Boolean = false,
 )
+
+internal fun UserPreferences.backlogSort(): BacklogSort =
+    BacklogSort.entries.find { it.name == backlogSortName } ?: BacklogSort.RECENTLY_ADDED
 
 private inline fun <T> MutableStateFlow<T>.update(transform: (T) -> T) {
     value = transform(value)

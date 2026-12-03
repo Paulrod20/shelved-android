@@ -1,5 +1,6 @@
 package com.paulrod.shelved.ui.backlog
 
+import com.paulrod.shelved.data.settings.InMemoryUserPreferencesStore
 import com.paulrod.shelved.data.GameCatalog
 import com.paulrod.shelved.data.ShelvedDataRepository
 import com.paulrod.shelved.data.cover.CoverCropRequest
@@ -30,6 +31,7 @@ class BacklogSearchTest {
             EmptyGameRepository(),
             NoopCoverStorage(),
             catalog,
+            InMemoryUserPreferencesStore(),
         )
 
         viewModel.onAddSearchQueryChanged("Mario")

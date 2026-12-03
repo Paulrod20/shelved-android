@@ -11,6 +11,18 @@ interface AuthGateway {
     fun signOut()
 }
 
+/** Proof of identity Firebase needs before deleting an account. */
+sealed interface Reauthentication {
+    data class Password(val password: String) : Reauthentication
+    data class Google(val idToken: String) : Reauthentication
+}
+
+/** Kept apart from [AuthGateway] so only the account deletion flow depends on it. */
+interface AccountRemovalGateway {
+    suspend fun reauthenticate(reauthentication: Reauthentication)
+    suspend fun deleteCurrentUser()
+}
+
 interface AuthSessionProvider {
     val currentSession: AuthSession
     val sessions: Flow<AuthSession>

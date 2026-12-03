@@ -5,11 +5,14 @@ import com.paulrod.shelved.data.ActiveLibraryRepository
 import com.paulrod.shelved.data.CloudflareGameCatalog
 import com.paulrod.shelved.data.GameCatalog
 import com.paulrod.shelved.data.InMemoryLibraryRepository
+import com.paulrod.shelved.data.account.AccountDeleter
 import com.paulrod.shelved.data.ShelvedRepository
 import com.paulrod.shelved.data.auth.AuthRepository
 import com.paulrod.shelved.data.auth.GoogleSignInClient
 import com.paulrod.shelved.data.cover.GameCoverImageStore
+import com.paulrod.shelved.data.export.ContentResolverLibraryFileWriter
 import com.paulrod.shelved.data.profile.ProfileImageStore
+import com.paulrod.shelved.data.settings.SharedPreferencesUserPreferencesStore
 import com.paulrod.shelved.data.sync.FirestoreCloudLibraryStore
 import com.paulrod.shelved.data.sync.LibrarySnapshot
 import com.paulrod.shelved.data.sync.SharedPreferencesLibraryOwnerStore
@@ -35,6 +38,17 @@ internal class AppContainer(context: Context) {
     val gameCoverImageStore by lazy { GameCoverImageStore(appContext) }
     val cloudLibraryStore by lazy { FirestoreCloudLibraryStore() }
     val libraryOwnerStore by lazy { SharedPreferencesLibraryOwnerStore(appContext) }
+    val userPreferencesStore by lazy { SharedPreferencesUserPreferencesStore(appContext) }
+    val libraryFileWriter by lazy { ContentResolverLibraryFileWriter(appContext) }
+    val accountDeleter by lazy {
+        AccountDeleter(
+            sessionProvider = authRepository,
+            accountRemoval = authRepository,
+            cloudLibrary = cloudLibraryStore,
+            localLibrary = persistentRepository,
+            ownerStore = libraryOwnerStore,
+        )
+    }
 
     fun discardTrialIfSignedOut() {
         if (!authRepository.currentSession.isSignedIn) {

@@ -1,5 +1,6 @@
 package com.paulrod.shelved.ui.backlog
 
+import com.paulrod.shelved.data.settings.InMemoryUserPreferencesStore
 import com.paulrod.shelved.data.GameCatalog
 import com.paulrod.shelved.data.ShelvedDataRepository
 import com.paulrod.shelved.data.cover.CoverCropRequest
@@ -39,7 +40,7 @@ class GameCoverLifecycleTest {
             Game(id = "game", name = "Game", customCoverImagePath = OLD_COVER),
         )
         storage = FakeGameCoverStorage()
-        viewModel = BacklogViewModel(repository, storage, UnusedGameCatalog)
+        viewModel = BacklogViewModel(repository, storage, UnusedGameCatalog, InMemoryUserPreferencesStore())
     }
 
     @Test

@@ -51,7 +51,7 @@ fun BacklogScreen(
 
     ShelvedScreen {
         LazyVerticalGrid(
-            columns = GridCells.Fixed(3),
+            columns = GridCells.Fixed(state.gridColumns),
             modifier = Modifier.fillMaxSize(),
             contentPadding = contentPadding,
             horizontalArrangement = Arrangement.spacedBy(12.dp),

@@ -26,6 +26,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.paulrod.shelved.AppContainer
 import com.paulrod.shelved.data.sync.LibrarySessionCoordinator
 import com.paulrod.shelved.data.sync.LibrarySyncCoordinator
+import com.paulrod.shelved.data.sync.LibrarySnapshot
 import com.paulrod.shelved.ui.ShelvedViewModel
 import com.paulrod.shelved.ui.account.AccountViewModel
 import com.paulrod.shelved.ui.account.AccountUiState
@@ -36,6 +37,8 @@ import com.paulrod.shelved.ui.components.FrostedStatusBar
 import com.paulrod.shelved.ui.profile.ProfileScreen
 import com.paulrod.shelved.ui.profile.ProfileViewModel
 import com.paulrod.shelved.ui.search.SearchScreen
+import com.paulrod.shelved.ui.settings.SettingsScreen
+import com.paulrod.shelved.ui.settings.SettingsViewModel
 import com.paulrod.shelved.ui.stats.StatsScreen
 import com.paulrod.shelved.ui.theme.Background
 import dev.chrisbanes.haze.hazeSource
@@ -85,7 +88,7 @@ internal fun MainApp(
         ShelvedViewModel(repository, container.gameCatalog)
     }
     val backlogViewModel: BacklogViewModel = viewModel {
-        BacklogViewModel(repository, coverImageStore, container.gameCatalog)
+        BacklogViewModel(repository, coverImageStore, container.gameCatalog, container.userPreferencesStore)
     }
     val profileViewModel: ProfileViewModel = viewModel {
         ProfileViewModel(repository, imageStore)
@@ -94,6 +97,18 @@ internal fun MainApp(
         AccountViewModel(authRepository, authRepository)
     }
     val accountState by accountViewModel.uiState.collectAsStateWithLifecycle()
+    val settingsViewModel: SettingsViewModel = viewModel {
+        SettingsViewModel(
+            sessionProvider = authRepository,
+            authGateway = authRepository,
+            preferences = container.userPreferencesStore,
+            accountDeleter = container.accountDeleter,
+            fileWriter = container.libraryFileWriter,
+            currentLibrary = { LibrarySnapshot(repository.games.value, repository.profile.value) },
+        )
+    }
+    // Lives above the sign-in screen so Settings is still open after signing in from it.
+    var openPage by rememberSaveable { mutableStateOf<MainPage?>(null) }
 
     if (accountState.isSignInVisible) {
         AccountAuthScreen(
@@ -114,8 +129,36 @@ internal fun MainApp(
         return
     }
 
-    MainNavigation(shelvedViewModel, backlogViewModel, profileViewModel, accountViewModel, accountState)
+    if (openPage == MainPage.SETTINGS) {
+        val settingsState by settingsViewModel.uiState.collectAsStateWithLifecycle()
+        SettingsScreen(
+            state = settingsState,
+            onAction = settingsViewModel::onAction,
+            onDeleteWithPassword = settingsViewModel::deleteAccountWithPassword,
+            onDeleteWithGoogle = {
+                settingsViewModel.deleteAccountWithGoogle {
+                    container.googleSignInClient.getIdToken(activityContext)
+                }
+            },
+            onSignIn = accountViewModel::showSignIn,
+            onSignOut = accountViewModel::signOut,
+            onBack = { openPage = null },
+        )
+        return
+    }
+
+    MainNavigation(
+        shelvedViewModel = shelvedViewModel,
+        backlogViewModel = backlogViewModel,
+        profileViewModel = profileViewModel,
+        accountViewModel = accountViewModel,
+        accountState = accountState,
+        onOpenSettings = { openPage = MainPage.SETTINGS },
+    )
 }
+
+/** Full-screen pages opened on top of the tabs. */
+private enum class MainPage { SETTINGS }
 
 @Composable
 private fun MainNavigation(
@@ -124,6 +167,7 @@ private fun MainNavigation(
     profileViewModel: ProfileViewModel,
     accountViewModel: AccountViewModel,
     accountState: AccountUiState,
+    onOpenSettings: () -> Unit,
 ) {
     var destination by rememberSaveable { mutableStateOf(Destination.BACKLOG) }
     val backlogState by backlogViewModel.uiState.collectAsStateWithLifecycle()
@@ -172,6 +216,7 @@ private fun MainNavigation(
                     onAction = profileViewModel::onAction,
                     onSignIn = accountViewModel::showSignIn,
                     onSignOut = accountViewModel::signOut,
+                    onOpenSettings = onOpenSettings,
                 )
             }
         }
